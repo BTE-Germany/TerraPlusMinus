@@ -23,6 +23,7 @@ TerraPlusMinus is a plugin which generates the real world terrain and outlines i
 - set coordinate bounds to prevent players from teleporting to areas, which are being worked on by other build teams
 - custom tree generation
 - link your servers to generate different height sections ([preview](https://youtu.be/oqROhmaSxgY?si=Hl8zi3lAVEWfAGHy))
+- use plugin add-ons for improved features
 
 # Images
 
