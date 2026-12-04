@@ -1,16 +1,20 @@
 package de.btegermany.terraplusminus.commands;
 
+import com.alpsbte.alpslib.utils.MapLink;
+import com.alpsbte.alpslib.utils.MapLinks;
 import de.btegermany.terraplusminus.Terraplusminus;
+import de.btegermany.terraplusminus.utils.MapLinkConfiguration;
 import de.btegermany.terraplusminus.utils.Permission;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.buildtheearth.terraminusminus.generator.EarthGeneratorSettings;
 import net.buildtheearth.terraminusminus.projection.OutOfProjectionBoundsException;
-import net.md_5.bungee.api.chat.ClickEvent;
-import net.md_5.bungee.api.chat.ComponentBuilder;
-import net.md_5.bungee.api.chat.HoverEvent;
-import net.md_5.bungee.api.chat.TextComponent;
-import org.bukkit.ChatColor;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NonNull;
@@ -32,19 +36,31 @@ public class WhereCommand implements BasicCommand {
         int xOffset = Terraplusminus.config.getInt("terrain_offset.x");
         int zOffset = Terraplusminus.config.getInt("terrain_offset.z");
 
-        TextComponent message = new TextComponent(Terraplusminus.config.getString("prefix"));
+        TextComponent.Builder message = Component.text()
+                .append(LegacyComponentSerializer.legacySection().deserialize(Terraplusminus.config.getString("prefix", "")));
 
         double playerX = player.getLocation().getX() - xOffset;
         double playerZ = player.getLocation().getZ() - zOffset;
         try {
             double[] coordinates = this.bteGeneratorSettings.projection().toGeo(playerX, playerZ);
-            message.addExtra("§7Your coordinates are:");
-            message.addExtra("\n§8" + coordinates[1] + ", " + coordinates[0] + "§7.");
-            message.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://maps.google.com/maps?t=k&q=loc:" + coordinates[1] + "+" + coordinates[0]));
-            message.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder("§7Click here to view in Google Maps.").create()));
+            message.append(Component.text("Your coordinates are:", NamedTextColor.GRAY));
+            message.appendNewline();
+            message.append(Component.text(coordinates[1] + ", " + coordinates[0], NamedTextColor.DARK_GRAY));
+            message.append(Component.text(".", NamedTextColor.GRAY));
+            MapLinks links = new MapLinks(coordinates[1], coordinates[0],
+                    MapLinkConfiguration.fromEntries(Terraplusminus.config.getMapList("map_links")));
+            for (MapLink link : links) {
+                message.appendNewline();
+                message.append(Component.text()
+                        .append(Component.text("[", NamedTextColor.GRAY))
+                        .append(Component.text(link.name(), NamedTextColor.GREEN))
+                        .append(Component.text("]", NamedTextColor.GRAY))
+                        .clickEvent(ClickEvent.openUrl(link.url()))
+                        .hoverEvent(HoverEvent.showText(Component.text("Click here to view in " + link.name() + ".", NamedTextColor.GRAY))));
+            }
         } catch (OutOfProjectionBoundsException e) {
-            message.addExtra(ChatColor.RED + "You are currently outside of the world's projection and your location in the Minecraft world has no equivalent on Earth.");
+            message.append(Component.text("You are currently outside of the world's projection and your location in the Minecraft world has no equivalent on Earth.", NamedTextColor.RED));
         }
-        player.spigot().sendMessage(message);
+        player.sendMessage(message.build());
     }
 }

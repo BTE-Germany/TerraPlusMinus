@@ -33,9 +33,13 @@ repositories {
     }
 
     maven("https://repo.lushplugins.org/releases") // PluginUpdater
+    maven("https://mvn.alps-bte.com/repository/alps-bte/") // AlpsLib
 }
 
 dependencies {
+    paperLibrary(libs.alpslib.utils) {
+        exclude(group = "com.github.cryptomorin", module = "XSeries")
+    }
     paperLibrary(libs.terraminusminus) {
         exclude(group = "net.daporkchop.lib", module = "binary")
     }

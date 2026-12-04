@@ -49,6 +49,10 @@ another world
 
 `/where` - Permission node: `t+-.where`
 
+`/where` displays configurable map links. Set `map_links` in `config.yml` to disable or customize built-in providers,
+or add custom providers using `{lat}` and `{lon}` in their URLs. Existing installations can copy the `map_links`
+section from the [default config](./src/main/resources/config.yml); without it, all built-in providers are enabled.
+
 `/offset` - Permission node: `t+-.offset`
 
 `/distortion` - Permission node: `t+-.distortion`
