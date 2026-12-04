@@ -10,6 +10,23 @@ height_datapack: false
 # If enabled, it will show the height of the player in the actionbar.
 height_in_actionbar: false
 
+# Map links shown by /where. Built-in IDs: googleMaps, googleEarth, osm, appleLookAround.
+# Omitted built-in links are enabled by default. Override or disable them by ID, or add custom links.
+# URLs use {lat} and {lon}; custom links require a name and URL.
+map_links:
+  - id: googleMaps
+    enabled: true
+  - id: googleEarth
+    enabled: true
+  - id: osm
+    enabled: true
+  - id: appleLookAround
+    enabled: true
+  # - id: custom
+  #   name: 'My map'
+  #   url: 'https://example.com/?lat={lat}&lon={lon}'
+  #   enabled: true
+
 # Tpll ------------------------------------------------
 # Set bounds so that players can only tpll within these limits. They will get a message that the area is being worked on by another build team.
 # The option is turned off when all values are 0.0

@@ -1,6 +1,9 @@
 package de.btegermany.terraplusminus.commands;
 
+import com.alpsbte.alpslib.utils.MapLink;
+import com.alpsbte.alpslib.utils.MapLinks;
 import de.btegermany.terraplusminus.Terraplusminus;
+import de.btegermany.terraplusminus.utils.MapLinkConfiguration;
 import de.btegermany.terraplusminus.utils.Permission;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -40,8 +43,14 @@ public class WhereCommand implements BasicCommand {
             double[] coordinates = this.bteGeneratorSettings.projection().toGeo(playerX, playerZ);
             message.addExtra("§7Your coordinates are:");
             message.addExtra("\n§8" + coordinates[1] + ", " + coordinates[0] + "§7.");
-            message.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://maps.google.com/maps?t=k&q=loc:" + coordinates[1] + "+" + coordinates[0]));
-            message.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder("§7Click here to view in Google Maps.").create()));
+            MapLinks links = new MapLinks(coordinates[1], coordinates[0],
+                    MapLinkConfiguration.fromEntries(Terraplusminus.config.getMapList("map_links")));
+            for (MapLink link : links) {
+                TextComponent mapLink = new TextComponent("\n§7[§a" + link.name() + "§7]");
+                mapLink.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, link.url()));
+                mapLink.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder("§7Click here to view in " + link.name() + ".").create()));
+                message.addExtra(mapLink);
+            }
         } catch (OutOfProjectionBoundsException e) {
             message.addExtra(ChatColor.RED + "You are currently outside of the world's projection and your location in the Minecraft world has no equivalent on Earth.");
         }

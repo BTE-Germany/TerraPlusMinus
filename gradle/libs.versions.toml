@@ -1,5 +1,6 @@
 # https://docs.gradle.org/current/userguide/platforms.html#sub::toml-dependencies-format
 [versions]
+alpslib = "1.6.1"
 # https://central.sonatype.com/artifact/org.bstats/bstats-bukkit
 bstats = "3.2.1"
 # @pin https://github.com/PorkStudios/PorkLib - needs to be the same as in TerraMinusMinus
@@ -29,6 +30,7 @@ sonarqube = "7.6.0.18749"
 shadow = "9.6.1"
 
 [libraries]
+alpslib-utils = { module = "com.alpsbte.alpslib:alpslib-utils", version.ref = "alpslib" }
 bstats = { module = "org.bstats:bstats-bukkit", version.ref = "bstats" }
 daporkchop-lib-binary = { module = "net.daporkchop.lib:binary", version.ref = "daporkchop-lib" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson-databind" }
