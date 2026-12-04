@@ -12,7 +12,7 @@ repositories {
     mavenCentral()
     // mavenLocal() - Only use this for testing if ever
 
-    //maven("https://maven.smyler.net/releases/")
+    maven("https://maven.smyler.net/releases/")
 
     maven("https://maven.buildtheearth.net/releases") // T-- & Porkchop Lib
 
@@ -36,8 +36,10 @@ repositories {
 }
 
 dependencies {
-    paperLibrary(libs.terraminusminus)
-    paperLibrary(libs.daporkchop.lib.common)
+    paperLibrary(libs.terraminusminus) {
+        exclude(group = "net.daporkchop.lib", module = "binary")
+    }
+    paperLibrary(libs.daporkchop.lib.binary)
     implementation(libs.bstats)
     paperLibrary(libs.pluginupdater.common) {
         exclude(group = "com.google.guava", module = "guava")
@@ -54,7 +56,7 @@ dependencies {
 group = "de.btegermany"
 version = "1.7.2-SNAPSHOT"
 description = "A plugin which implements the terra-- api in a paper plugin"
-java.sourceCompatibility = JavaVersion.VERSION_21
+java.sourceCompatibility = JavaVersion.VERSION_25
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"

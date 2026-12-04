@@ -3,34 +3,34 @@
 # https://central.sonatype.com/artifact/org.bstats/bstats-bukkit
 bstats = "3.2.1"
 # @pin https://github.com/PorkStudios/PorkLib - needs to be the same as in TerraMinusMinus
-daporkchop-lib-common = "0.5.7"
+daporkchop-lib = "0.5.7"
 # https://central.sonatype.com/artifact/com.fasterxml.jackson.core/jackson-databind
-jackson-databind = "2.22.1"
-# @pin https://repo.papermc.io/#browse/browse:maven-snapshots:io%2Fpapermc%2Fpaper%2Fpaper-api Newer Versions require java 25
-paper-api = "1.21.11-R0.1-SNAPSHOT"
+jackson-databind = "2.23.0"
+# @pin https://artifactory.papermc.io/ui/native/universe/io/papermc/paper/paper-api/ We want to use the latest api build of the latest stable release
+paper-api = "26.3.build.+"
 # https://github.com/OakLoaf/PluginUpdater/releases https://repo.lushplugins.org/#/releases/org/lushplugins/pluginupdater/updater.paper-api
-pluginupdater = "3.0.0"
-# https://maven.smyler.net/#/releases/net/buildtheearth/terraminusminus/terraminusminus-bukkit - use fork which uses daporkchop lib as releases
-terraminusminus = "2.2.1-1.21.8"
+pluginupdater = "5.1.1"
+# https://maven.smyler.net/#/releases/net/buildtheearth/terraminusminus/terraminusminus-bukkit
+terraminusminus = "2.3.1-26.3"
 # https://jspecify.dev/docs/
-jspecify = "1.0.0"
+jspecify = "1.0.1"
 # https://javadoc.io/doc/org.jetbrains/annotations/latest/index.html
 jetbrains-annotations = "26.1.0"
 #
 # Plugins
 #
 # https://projectlombok.org/ https://plugins.gradle.org/plugin/io.freefair.lombok
-lombok = "9.5.0"
+lombok = "9.8.3"
 # https://docs.eldoria.de/pluginyml/paper/#kotlin
 plugin-yml = "0.9.0"
 # https://plugins.gradle.org/plugin/org.sonarqube - for CI
-sonarqube = "7.3.1.8318"
+sonarqube = "7.6.0.18749"
 # https://github.com/GradleUp/shadow/releases
-shadow = "9.4.3"
+shadow = "9.6.1"
 
 [libraries]
 bstats = { module = "org.bstats:bstats-bukkit", version.ref = "bstats" }
-daporkchop-lib-common = { module = "net.daporkchop.lib:common", version.ref = "daporkchop-lib-common" }
+daporkchop-lib-binary = { module = "net.daporkchop.lib:binary", version.ref = "daporkchop-lib" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson-databind" }
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper-api" }
 pluginupdater-paper = { module = "org.lushplugins.pluginupdater:updater.paper-api", version.ref = "pluginupdater" }
