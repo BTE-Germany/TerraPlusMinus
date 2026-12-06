@@ -63,6 +63,9 @@ Permission node: `t+-.tpll.ungenerated-chunks` - Allows `/tpll` into chunks whic
 from `t+-.tpll`, so existing setups keep working - deny it explicitly (e.g. for visitors) to prevent players from
 generating new chunks
 
+The `passthrough_tpll` config option is deprecated and will be removed in a future release. Use permissions to control
+access to `/tpll` instead.
+
 Permission node: `t+-.autoteleport` - Enables automatic teleportation between linked worlds
 
 Permission node: `t+-.notify.update` - Enables update notifications
