@@ -4,7 +4,10 @@ prefix: '§2§lT+- §8» '
 # If disabled, the plugin will log every fetched data to the console
 reduced_console_messages: true
 
-# If this option is enabled, the plugin will copy a datapack with the name 'world-height-datapack.zip' to the world directory, which expands the world to the maximum possibly with a datapack 2032.
+# DEPRECATED: The bundled datapack is not version-aware; an installed pack is not replaced when Minecraft is upgraded.
+# Recommended migration: set this to false and install the datapack matching your Minecraft version manually:
+# https://github.com/Zoriot/Awesome-BuildTheEarth/blob/main/datapack/README.md
+# If enabled, the plugin copies its bundled datapack to the main world's datapacks folder.
 height_datapack: false
 
 # If enabled, it will show the height of the player in the actionbar.
