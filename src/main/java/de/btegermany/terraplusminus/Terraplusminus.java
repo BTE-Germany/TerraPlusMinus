@@ -123,6 +123,7 @@ public final class Terraplusminus extends JavaPlugin implements Listener {
 
         String passthroughTpll = getConfig().getString(Properties.PASSTHROUGH_TPLL);
         if (passthroughTpll != null && !passthroughTpll.isEmpty()) {
+            getComponentLogger().warn("The passthrough_tpll option is deprecated and will be removed in a future release. Use permissions to control access to /tpll instead.");
             Bukkit.getPluginManager().registerEvents(
                     new PlayerCommandEvent(passthroughTpll),
                     this
@@ -291,7 +292,7 @@ public final class Terraplusminus extends JavaPlugin implements Listener {
             manipulator.addLineAbove(
                     "# Generation",
                     """
-                    # Passthrough tpll to other bukkit plugins. It will not passthrough when it's empty. Type in the name of your plugin. E.g. Your plugin name is vanillatpll you set passthrough_tpll: 'vanillatpll'
+                    # DEPRECATED: Use permissions to control access to /tpll instead. This option will be removed in a future release.
                     passthrough_tpll: 'PASSTHROUGH_TPLL'
                     
                     
