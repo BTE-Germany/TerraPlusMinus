@@ -19,7 +19,7 @@ TerraPlusMinus is a plugin which generates the real world terrain and outlines i
 - option to disable different biomes
 - option to disable tree generation
 - lidar is supported in the same way as in [Terra++](https://github.com/BuildTheEarth/terraplusplus)
-- automatic datapack installation
+- optional automatic height datapack installation (deprecated; see below)
 - set coordinate bounds to prevent players from teleporting to areas, which are being worked on by other build teams
 - custom tree generation
 - link your servers to generate different height sections ([preview](https://youtu.be/oqROhmaSxgY?si=Hl8zi3lAVEWfAGHy))
@@ -86,7 +86,7 @@ worlds:
 
 4. (Optional) If you only plan to use Minecraft Vanilla heights from -64 to 320, but e.g. your city is on height 500 you can set `y: -300` in the `terrain_offset` category in the config.yml to offset your section which fits into the world and restart your server.
 
-5. (Optional) Use a datapack to expand your world height. You can set `height_datapack` in config.yml to`true` and restart your server. It will automaticly copy a datapack (with maximum world height possibly with a datapack) into your world folder.
+5. (Optional) Use a datapack to expand your world height. The `height_datapack` option is deprecated: its bundled datapack is not version-aware, and an already-installed pack is not replaced when you upgrade the server. We recommend leaving it `false` and [installing the datapack for your Minecraft version manually](https://github.com/Zoriot/Awesome-BuildTheEarth/blob/main/datapack/README.md). If you already use automatic installation, disable the option before migrating.
 
 # Config
 

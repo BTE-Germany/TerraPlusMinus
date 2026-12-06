@@ -36,6 +36,7 @@ import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 
 import java.io.*;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
@@ -73,6 +74,11 @@ public final class Terraplusminus extends JavaPlugin implements Listener {
         config = getConfig();
         this.updateConfig();
         ConfigurationHelper.load();
+        if (getConfig().getBoolean(Properties.HEIGHT_DATAPACK)) {
+            this.getComponentLogger().warn(
+                    "The height_datapack option is deprecated: its bundled datapack is not version-aware, and an already-installed pack is not replaced when Minecraft is upgraded. Set it to false and install the matching datapack manually: https://github.com/Zoriot/Awesome-BuildTheEarth/blob/main/datapack/README.md"
+            );
+        }
         // --------------------------
 
         // Set-up Terra-- so it looks for its config files in our plugin dir, and then copy its default files there
@@ -200,11 +206,10 @@ public final class Terraplusminus extends JavaPlugin implements Listener {
                 .getFileName()
                 .toString();
 
-        File droppedFile = world.getWorldFolder()
-                .toPath()
+        Path droppedFilePath = getWorldPath(world)
                 .resolve("datapacks")
-                .resolve(datapackName)
-                .toFile();
+                .resolve(datapackName);
+        File droppedFile = droppedFilePath.toFile();
 
         if (droppedFile.exists()) {
             this.getComponentLogger().debug(
@@ -215,14 +220,15 @@ public final class Terraplusminus extends JavaPlugin implements Listener {
             return;
         }
 
-        try (InputStream in = this.getResource(datapackResourcePath);
-             OutputStream out = new FileOutputStream(droppedFile)) {
-
+        try (InputStream in = this.getResource(datapackResourcePath)) {
             checkState(in != null,
                     "Missing internal resource: %s",
                     datapackResourcePath);
 
-            in.transferTo(out);
+            Files.createDirectories(droppedFilePath.getParent());
+            try (OutputStream out = Files.newOutputStream(droppedFilePath)) {
+                in.transferTo(out);
+            }
 
         } catch (IOException io) {
             this.getComponentLogger().error(
@@ -238,6 +244,18 @@ public final class Terraplusminus extends JavaPlugin implements Listener {
                 datapackName, world.getName()
         );
         Bukkit.getServer().shutdown();
+    }
+
+    private Path getWorldPath(@NonNull World world) {
+        try {
+            return (Path) Bukkit.getServer().getClass()
+                    .getMethod("getLevelDirectory")
+                    .invoke(Bukkit.getServer());
+        } catch (NoSuchMethodException ignored) {
+            return world.getWorldFolder().toPath();
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Failed to get world path", exception);
+        }
     }
 
     /**
