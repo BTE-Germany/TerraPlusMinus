@@ -15,6 +15,7 @@ repositories {
     maven("https://maven.buildtheearth.net/releases") // Porkchop Lib republished as Release
     maven("https://maven.smyler.net/releases/")
     maven("https://repo.lushplugins.org/releases") // PluginUpdater
+    maven("https://mvn.alps-bte.com/repository/alps-bte/") // AlpsLib
 
     exclusiveContent {
         forRepository {
@@ -34,6 +35,9 @@ repositories {
 }
 
 dependencies {
+    paperLibrary(libs.alpslib.utils) {
+        exclude(group = "com.github.cryptomorin", module = "XSeries")
+    }
     paperLibrary(libs.terraminusminus) {
         exclude(group = "net.daporkchop.lib", module = "binary")
     }
