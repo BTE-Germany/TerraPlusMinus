@@ -6,12 +6,14 @@ import io.papermc.paper.plugin.loader.PluginLoader;
 import io.papermc.paper.plugin.loader.library.impl.MavenLibraryResolver;
 import org.eclipse.aether.artifact.DefaultArtifact;
 import org.eclipse.aether.graph.Dependency;
+import org.eclipse.aether.graph.Exclusion;
 import org.eclipse.aether.repository.RemoteRepository;
 import org.jspecify.annotations.NonNull;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -38,13 +40,35 @@ public class PluginLibrariesLoader implements PluginLoader {
 
     private record PluginLibraries(Map<String, String> repositories, List<String> dependencies) {
         public Stream<Dependency> asDependencies() {
-            return dependencies.stream()
-                    .map(d -> new Dependency(new DefaultArtifact(d), null));
+            var artifacts = dependencies.stream()
+                    .map(DefaultArtifact::new)
+                    .toList();
+
+            return artifacts.stream().map(artifact ->
+                    new Dependency(artifact, null)
+                            .setExclusions(artifacts.stream()
+                                    .filter(other -> !other.equals(artifact))
+                                    .map(other -> new Exclusion(
+                                            other.getGroupId(),
+                                            other.getArtifactId(),
+                                            other.getClassifier(),
+                                            other.getExtension()
+                                    ))
+                                    .distinct()
+                                    .toList()
+                            )
+            );
         }
 
         public Stream<RemoteRepository> asRepositories() {
             return repositories.entrySet().stream()
-                    .map(e -> new RemoteRepository.Builder(e.getKey(), "default", e.getValue()).build());
+                    .filter(e -> !e.getValue().contains("repo.papermc.io"))
+                    .sorted(Comparator.comparingInt(
+                            e -> e.getKey().endsWith("_central_proxy") ? 0 : 1
+                    ))
+                    .map(e -> new RemoteRepository.Builder(
+                            e.getKey(), "default", e.getValue()
+                    ).build());
         }
     }
 }

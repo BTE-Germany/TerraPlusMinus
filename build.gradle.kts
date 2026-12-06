@@ -12,9 +12,9 @@ repositories {
     mavenCentral()
     // mavenLocal() - Only use this for testing if ever
 
+    maven("https://maven.buildtheearth.net/releases") // Porkchop Lib republished as Release
     maven("https://maven.smyler.net/releases/")
-
-    maven("https://maven.buildtheearth.net/releases") // T-- & Porkchop Lib
+    maven("https://repo.lushplugins.org/releases") // PluginUpdater
 
     exclusiveContent {
         forRepository {
@@ -31,8 +31,6 @@ repositories {
             includeGroup("com.mojang")
         }
     }
-
-    maven("https://repo.lushplugins.org/releases") // PluginUpdater
 }
 
 dependencies {
@@ -44,7 +42,7 @@ dependencies {
     paperLibrary(libs.pluginupdater.common) {
         exclude(group = "com.google.guava", module = "guava")
     }
-    paperLibrary(libs.jspecify)
+    compileOnly(libs.jspecify) // We already have jspecify though paper
     paperLibrary(libs.pluginupdater.paper)
     compileOnly(libs.paper.api)
     // Terra+- itself doesn't need Jackson, but we are hitting this JDK bug: https://bugs.openjdk.org/browse/JDK-8305250.
