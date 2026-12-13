@@ -33,11 +33,11 @@ public class WhereCommand implements BasicCommand {
     public void execute(@NonNull CommandSourceStack stack, String @Nullable [] args) {
         if (!(stack.getSender() instanceof Player player)) return; // Will not happen because of Brigadier
 
-        int xOffset = Terraplusminus.config.getInt("terrain_offset.x");
-        int zOffset = Terraplusminus.config.getInt("terrain_offset.z");
+        int xOffset = Terraplusminus.getPlugin(Terraplusminus.class).getConfig().getInt("terrain_offset.x");
+        int zOffset = Terraplusminus.getPlugin(Terraplusminus.class).getConfig().getInt("terrain_offset.z");
 
         TextComponent.Builder message = Component.text()
-                .append(LegacyComponentSerializer.legacySection().deserialize(Terraplusminus.config.getString("prefix", "")));
+                .append(LegacyComponentSerializer.legacySection().deserialize(Terraplusminus.getPlugin(Terraplusminus.class).getConfig().getString("prefix", "")));
 
         double playerX = player.getLocation().getX() - xOffset;
         double playerZ = player.getLocation().getZ() - zOffset;
@@ -50,7 +50,7 @@ public class WhereCommand implements BasicCommand {
                     .hoverEvent(HoverEvent.showText(Component.text("Click to copy coordinates to clipboard.", NamedTextColor.GRAY))));
             message.append(Component.text(".", NamedTextColor.GRAY));
             MapLinks links = new MapLinks(coordinates[1], coordinates[0],
-                    MapLinkConfiguration.fromEntries(Terraplusminus.config.getMapList("map_links")));
+                    MapLinkConfiguration.fromEntries(Terraplusminus.getPlugin(Terraplusminus.class).getConfig().getMapList("map_links")));
             message.appendNewline();
             for (MapLink link : links) {
                 message.append(Component.text()
@@ -61,7 +61,7 @@ public class WhereCommand implements BasicCommand {
                                 .hoverEvent(HoverEvent.showText(Component.text("Click here to view in " + link.name() + ".", NamedTextColor.GRAY))))
                         .appendSpace();
             }
-        } catch (OutOfProjectionBoundsException e) {
+        } catch (OutOfProjectionBoundsException _) {
             message.append(Component.text("You are currently outside of the world's projection and your location in the Minecraft world has no equivalent on Earth.", NamedTextColor.RED));
         }
         player.sendMessage(message.build());

@@ -12,13 +12,14 @@ import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.WorldInfo;
 import org.jspecify.annotations.NonNull;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 
 
 public class CustomBiomeProvider extends BiomeProvider {
+
+    private static final Set<String> WARNED_INVALID_BIOMES = ConcurrentHashMap.newKeySet();
 
     private final KoppenClimateData climateData = new KoppenClimateData();
     double biomeData;
@@ -36,21 +37,21 @@ public class CustomBiomeProvider extends BiomeProvider {
     @NonNull
     @Override
     public Biome getBiome(@NonNull WorldInfo worldInfo, int x, int y, int z) {
-        if (Terraplusminus.config.getBoolean("biomes.use_dataset")) {
+        if (Terraplusminus.getPlugin(Terraplusminus.class).getConfig().getBoolean("biomes.use_dataset")) {
             double[] coords;
             try {
                 coords = this.projection.toGeo(x, z);
-            } catch (OutOfProjectionBoundsException ignored) {
+            } catch (OutOfProjectionBoundsException _) {
                 return Biome.PLAINS;
             }
             try {
                 biomeData = this.climateData.getAsync(coords[0], coords[1]).get();
                 return koppenDataToBukkitBiome(biomeData);
-            } catch (OutOfProjectionBoundsException silenced) {
+            } catch (OutOfProjectionBoundsException _) {
                 // This is not an issue,
                 // we can't be expected to supply a realistic biome for a place that does not exist on Earth
             } catch (InterruptedException | ExecutionException e) {
-                Terraplusminus.instance.getComponentLogger().warn(
+                Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().warn(
                         "Exception when generating biome at position {}/{}/{} in world {}",
                         x, y, z,
                         worldInfo.getName(),
@@ -154,17 +155,39 @@ public class CustomBiomeProvider extends BiomeProvider {
     public static Biome parseDefaultBiome() {
         final String FALLBACK_BIOME = "minecraft:plains";
 
-        String biomeName = Terraplusminus.config.getString("biomes.biome");
+        String configuredBiome = Terraplusminus.getPlugin(Terraplusminus.class).getConfig().getString("biomes.biome");
+        String biomeName = configuredBiome;
         if (biomeName == null || biomeName.isBlank()) {
             biomeName = FALLBACK_BIOME;
         } else {
-            biomeName = biomeName.toLowerCase();
+            biomeName = biomeName.toLowerCase(Locale.ROOT);
             if (!biomeName.contains(":")) {
                 biomeName = "minecraft:" + biomeName;
             }
         }
 
         var biomeRegistry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME);
-        return biomeRegistry.get(Key.key(biomeName));
+        try {
+            Biome biome = biomeRegistry.get(Key.key(biomeName));
+            if (biome != null) {
+                return biome;
+            }
+        } catch (IllegalArgumentException e) {
+            warnInvalidBiome(configuredBiome, "is not a valid resource location");
+            return Biome.PLAINS;
+        }
+
+        warnInvalidBiome(configuredBiome, "is not registered");
+        return Biome.PLAINS;
+    }
+
+    private static void warnInvalidBiome(String biomeName, String reason) {
+        if (WARNED_INVALID_BIOMES.add(biomeName)) {
+            Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().warn(
+                    "Configured biome '{}' {}. Falling back to minecraft:plains.",
+                    biomeName,
+                    reason
+            );
+        }
     }
 }

@@ -7,12 +7,7 @@ import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.NonNull;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * An ordered, immutable snapshot of {@code linked_worlds.worlds} together with the height math
@@ -51,7 +46,7 @@ public final class LinkedWorldLayout {
 
     private LinkedWorldLayout(List<LinkedWorld> worlds) {
         this.worlds = worlds;
-        this.indexByName = new HashMap<>(worlds.size());
+        this.indexByName = HashMap.newHashMap(worlds.size());
         for (int i = 0; i < worlds.size(); i++) {
             this.indexByName.putIfAbsent(worlds.get(i).getWorldName().toLowerCase(Locale.ROOT), i);
         }

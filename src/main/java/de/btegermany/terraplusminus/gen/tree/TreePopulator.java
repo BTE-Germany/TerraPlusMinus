@@ -57,11 +57,11 @@ public class TreePopulator extends BlockPopulator {
 
     public TreePopulator(CustomBiomeProvider customBiomeProvider, int yOffset) {
         this.customBiomeProvider = customBiomeProvider;
-        this.xOffset = Terraplusminus.config.getInt("terrain_offset.x");
+        this.xOffset = Terraplusminus.getPlugin(Terraplusminus.class).getConfig().getInt("terrain_offset.x");
         this.yOffset = yOffset;
-        this.zOffset = Terraplusminus.config.getInt("terrain_offset.z");
-        this.generateTrees = Terraplusminus.config.getBoolean(Properties.GENERATE_TREES);
-        this.surface = Terraplusminus.config.getString("surface_material");
+        this.zOffset = Terraplusminus.getPlugin(Terraplusminus.class).getConfig().getInt("terrain_offset.z");
+        this.generateTrees = Terraplusminus.getPlugin(Terraplusminus.class).getConfig().getBoolean(Properties.GENERATE_TREES);
+        this.surface = Terraplusminus.getPlugin(Terraplusminus.class).getConfig().getString("surface_material");
         this.cache = CacheBuilder.newBuilder()
                 .expireAfterAccess(Duration.ofMinutes(5))
                 .softValues()
@@ -75,19 +75,19 @@ public class TreePopulator extends BlockPopulator {
             final String treeType = treeTypeEntry.getKey();
             final JsonObject treeSizeVariants = treeTypeEntry.getValue().getAsJsonObject();
             stats.familyCount++;
-            Terraplusminus.instance.getComponentLogger().debug("Loading tree family {} with {} size variants", treeType, treeSizeVariants.size());
+            Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("Loading tree family {} with {} size variants", treeType, treeSizeVariants.size());
 
             this.trees.put(treeType, new ArrayList<>());
 
             treeSizeVariants.entrySet().forEach(variantEntry -> {
                 final String sizeName = variantEntry.getKey();  // s, m, l, ...
                 final JsonObject treeVariants = variantEntry.getValue().getAsJsonObject();
-                Terraplusminus.instance.getComponentLogger().trace("Loading trees of family {} and size {} with {} variants", treeType, sizeName, treeVariants.size());
+                Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().trace("Loading trees of family {} and size {} with {} variants", treeType, sizeName, treeVariants.size());
 
                 treeVariants.entrySet().forEach(treeEntry -> {
                     final String treeName = treeEntry.getKey();
                     final JsonObject treeConfig = treeEntry.getValue().getAsJsonObject();
-                    Terraplusminus.instance.getComponentLogger().trace("Loading tree variant {} of size {} and family {}", treeName, sizeName, treeType);
+                    Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().trace("Loading tree variant {} of size {} and family {}", treeName, sizeName, treeType);
 
                     stats.totalVariantCount++;
                     ArrayList<TreeBlock> treeBlocks = new ArrayList<>();
@@ -106,7 +106,7 @@ public class TreePopulator extends BlockPopulator {
             });
 
         });
-        Terraplusminus.instance.getComponentLogger().info("Loaded {} custom trees from {} families", stats.totalVariantCount, stats.familyCount);
+        Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().info("Loaded {} custom trees from {} families", stats.totalVariantCount, stats.familyCount);
 
     }
 
@@ -134,8 +134,8 @@ public class TreePopulator extends BlockPopulator {
                                 groundY = data.groundHeight(valueX, valueZ);
                                 waterY = data.waterHeight(valueX, valueZ);
                                 state = data.surfaceBlock(valueX, valueZ);
-                            } catch (IndexOutOfBoundsException e) {
-                                Terraplusminus.instance.getComponentLogger().warn(
+                            } catch (IndexOutOfBoundsException _) {
+                                Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().warn(
                                         "Chunk boundary overflow when attempting to generate a tree at chunk {}/{}",
                                         x, z
                                 );
@@ -171,7 +171,7 @@ public class TreePopulator extends BlockPopulator {
 
 
             } catch (InterruptedException | ExecutionException e) {
-                Terraplusminus.instance.getComponentLogger().warn(
+                Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().warn(
                         "Exception when generating trees in chunk {}/{} in world {}",
                         x, z,
                         worldInfo.getName(),

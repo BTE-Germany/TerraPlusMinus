@@ -1,12 +1,8 @@
 package de.btegermany.terraplusminus.events;
 
-import de.btegermany.terraplusminus.utils.ConfigurationHelper;
-import de.btegermany.terraplusminus.utils.LinkedWorld;
-import de.btegermany.terraplusminus.utils.LinkedWorldLayout;
-import de.btegermany.terraplusminus.utils.Permission;
-import de.btegermany.terraplusminus.utils.Properties;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
+import de.btegermany.terraplusminus.utils.*;
 import lombok.NonNull;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -22,10 +18,10 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 import org.jspecify.annotations.Nullable;
 
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 
 public class PlayerMoveEvent implements Listener {
@@ -81,15 +77,15 @@ public class PlayerMoveEvent implements Listener {
     private final LinkedWorldLayout layout;
 
     private final Cache<UUID, Boolean> teleportCooldowns = CacheBuilder.newBuilder()
-            .expireAfterWrite(TELEPORT_COOLDOWN_MS, TimeUnit.MILLISECONDS)
+            .expireAfterWrite(Duration.ofMillis(TELEPORT_COOLDOWN_MS))
             .build();
 
     private final Cache<UUID, Boolean> retryCooldowns = CacheBuilder.newBuilder()
-            .expireAfterWrite(RETRY_COOLDOWN_MS, TimeUnit.MILLISECONDS)
+            .expireAfterWrite(Duration.ofMillis(RETRY_COOLDOWN_MS))
             .build();
 
     private final Cache<UUID, Boolean> transitionsInFlight = CacheBuilder.newBuilder()
-            .expireAfterWrite(TRANSITION_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+            .expireAfterWrite(Duration.ofMillis(TRANSITION_TIMEOUT_MS))
             .build();
 
     public PlayerMoveEvent(@org.jspecify.annotations.NonNull Plugin plugin) {
@@ -214,7 +210,7 @@ public class PlayerMoveEvent implements Listener {
                 player.getName(), current.getName(), from.getBlockY(), target.getName());
 
         // The column scan below needs the target chunk's blocks.
-        target.getChunkAtAsyncUrgently(blockX >> 4, blockZ >> 4).whenComplete((chunk, error) -> onMainThread(() -> {
+        target.getChunkAtAsyncUrgently(blockX >> 4, blockZ >> 4).whenComplete((_, error) -> onMainThread(() -> {
             if (!stillTransitioning(player, current, error)) return;
 
             int surfaceY = highestSolidY(target, blockX, blockZ);
@@ -253,7 +249,7 @@ public class PlayerMoveEvent implements Listener {
                 player.getName(), current.getName(), from.getBlockY(), target.getName(), convertedY,
                 failsafe ? " (failsafe)" : "");
 
-        target.getChunkAtAsyncUrgently(blockX >> 4, blockZ >> 4).whenComplete((chunk, error) -> onMainThread(() -> {
+        target.getChunkAtAsyncUrgently(blockX >> 4, blockZ >> 4).whenComplete((_, error) -> onMainThread(() -> {
             if (!stillTransitioning(player, current, error)) return;
             completeTransition(player, target, from, freeSpaceAt(target, blockX, convertedY, blockZ));
         }));
@@ -266,8 +262,8 @@ public class PlayerMoveEvent implements Listener {
      */
     private boolean stillTransitioning(@NonNull Player player, @NonNull World source, @Nullable Throwable error) {
         if (error != null) {
-            plugin.getComponentLogger().warn("Could not load the target chunk for {}: {}",
-                    player.getName(), error.toString());
+            plugin.getComponentLogger().warn("Could not load the target chunk for {}:",
+                    player.getName(), error);
             endTransition(player);
             return false;
         }

@@ -23,6 +23,8 @@ import net.buildtheearth.terraminusminus.projection.OutOfProjectionBoundsExcepti
 import net.buildtheearth.terraminusminus.substitutes.ChunkPos;
 import net.buildtheearth.terraminusminus.util.geo.CoordinateParseUtils;
 import net.buildtheearth.terraminusminus.util.geo.LatLng;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -40,8 +42,6 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
-import static org.bukkit.ChatColor.RED;
 
 /**
  * Command handler for the /tpll command.
@@ -87,7 +87,7 @@ public class TpllCommand {
      */
     private static void execute(CommandSender sender, @NonNull Player target, @NonNull String args) {
         World tpWorld = target.getWorld();
-        FileConfiguration config = Terraplusminus.instance.getConfig();
+        FileConfiguration config = Terraplusminus.getPlugin(Terraplusminus.class).getConfig();
         double minLat = config.getDouble(Properties.MIN_LAT);
         double maxLat = config.getDouble(Properties.MAX_LAT);
         double minLon = config.getDouble(Properties.MIN_LON);
@@ -109,7 +109,7 @@ public class TpllCommand {
 
             if (terraGenerator == null) {
                 sender.sendMessage(prefix + "§cYou cannot use /tpll in this world.");
-                Terraplusminus.instance.getComponentLogger().warn("This is not a Terraplusminus world: {}." +
+                Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().warn("This is not a Terraplusminus world: {}." +
                         "The world generator must be set to Terraplusminus for T+- to work." +
                         "Remove the permission t+-.tpll for this world if you don't want to see this warning.", tpWorld.getName());
                 return;
@@ -132,7 +132,7 @@ public class TpllCommand {
             double[] mcCoordinates = projection.fromGeo(latLngHeight.latLng().getLng(), latLngHeight.latLng().getLat()); // projection.fromGeo is eccentric and expects lon, lat
             x = mcCoordinates[0]; // These Coordinates already contains the configured offsets
             z = mcCoordinates[1];
-        } catch (OutOfProjectionBoundsException e) {
+        } catch (OutOfProjectionBoundsException _) {
             sender.sendMessage(prefix + "§cLocation is not within projection bounds.");
             return;
         }
@@ -152,7 +152,7 @@ public class TpllCommand {
         int yOffset = terraGenerator.getYOffset();
 
         if (!config.getBoolean(Properties.LINKED_WORLDS_ENABLED) && latLngHeight.height() == null) {
-            Terraplusminus.instance.getComponentLogger().debug("Fetching elevation from Heightmap...");
+            Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("Fetching elevation from Heightmap...");
             finalizeTeleport(target,
                     tpWorld,
                     new Vector(x, tpWorld.getHighestBlockYAt((int) Math.floor(x), (int) Math.floor(z)) + 1d, z),
@@ -164,12 +164,12 @@ public class TpllCommand {
         if (config.getBoolean(Properties.LINKED_WORLDS_ENABLED) &&
                 config.getString(Properties.LINKED_WORLDS_METHOD, "").equalsIgnoreCase(Properties.NonConfigurable.METHOD_MV)
                 && latLngHeight.height() == null) {
-            Terraplusminus.instance.getComponentLogger().debug("Try to fetch elevation from Heightmaps...");
+            Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("Try to fetch elevation from Heightmaps...");
             if (getHeightFromMapsAndTeleportIfThere(target, tpWorld, latLngHeight, yOffset, x, z)) return;
         }
 
         if (latLngHeight.height() == null) {
-            Terraplusminus.instance.getComponentLogger().debug("Fetching elevation from API...");
+            Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("Fetching elevation from API...");
             int roundedX = (int) Math.round(x);
             int roundedZ = (int) Math.round(z);
             int chunkX = ChunkPos.blockToCube(roundedX);
@@ -184,8 +184,8 @@ public class TpllCommand {
                                     latLngHeight.latLng(),
                                     yOffset
                             )).exceptionally(ex -> {
-                        target.sendMessage(prefix + RED + "This location is currently unavailable. Please try again later.");
-                        Terraplusminus.instance.getComponentLogger().error("Error while fetching elevation from API for tpll!", ex);
+                        target.sendMessage(Component.text(prefix).append(Component.text("This location is currently unavailable. Please try again later.", NamedTextColor.RED)));
+                        Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().error("Error while fetching elevation from API for tpll!", ex);
                         return null;
                     });
         } else {
@@ -224,7 +224,7 @@ public class TpllCommand {
             return true;
         }
 
-        Terraplusminus.instance.getComponentLogger().debug("Denied tpll into the ungenerated chunk ({}, {}) of world '{}' for '{}', missing {}",
+        Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("Denied tpll into the ungenerated chunk ({}, {}) of world '{}' for '{}', missing {}",
                 chunkX, chunkZ, world.getName(), target.getName(), Permission.TPLL_UNGENERATED_CHUNKS.getNode());
         target.sendMessage(prefix + "§cYou cannot tpll to these coordinates, because the chunk is not generated yet and you are not allowed to generate new chunks.");
         return false;
@@ -259,10 +259,10 @@ public class TpllCommand {
      * @param depth     Number of worlds already traversed, guards against misconfigured offsets.
      */
     private static void handleLinkedWorlds(Player target, boolean isNext, LatLng geoCoords, @NonNull Vector mcCoords, double yOff, String worldName, int depth) {
-        String method = Terraplusminus.config.getString(Properties.LINKED_WORLDS_METHOD, "");
-        if (!Terraplusminus.config.getBoolean(Properties.LINKED_WORLDS_ENABLED) ||
+        String method = Terraplusminus.getPlugin(Terraplusminus.class).getConfig().getString(Properties.LINKED_WORLDS_METHOD, "");
+        if (!Terraplusminus.getPlugin(Terraplusminus.class).getConfig().getBoolean(Properties.LINKED_WORLDS_ENABLED) ||
                 !(method.equalsIgnoreCase(Properties.NonConfigurable.METHOD_SRV) || method.equalsIgnoreCase(Properties.NonConfigurable.METHOD_MV))) {
-            target.sendMessage(prefix + RED + "These coordinates cannot be reached on this server.");
+            target.sendMessage(Component.text(prefix).append(Component.text("These coordinates cannot be reached on this server.", NamedTextColor.RED)));
             return;
         }
 
@@ -270,19 +270,19 @@ public class TpllCommand {
             sendPluginMessageToBungeeBridge(isNext, target, geoCoords);
         } else if (method.equalsIgnoreCase(Properties.NonConfigurable.METHOD_MV)) {
             if (depth >= ConfigurationHelper.getWorlds().size()) {
-                target.sendMessage(prefix + "§cThese coordinates cannot be reached on this server.");
-                Terraplusminus.instance.getComponentLogger().warn("No suitable linked world found for {} at height {}, check the linked world offsets.", target.getName(), mcCoords.getY());
+                target.sendMessage(Component.text(prefix).append(Component.text("These coordinates cannot be reached on this server.", NamedTextColor.RED)));
+                Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().warn("No suitable linked world found for {} at height {}, check the linked world offsets.", target.getName(), mcCoords.getY());
                 return;
             }
             LinkedWorld linked = isNext ? ConfigurationHelper.getNextServerName(worldName) : ConfigurationHelper.getPreviousServerName(worldName);
             if (linked == null) {
-                target.sendMessage(prefix + RED + "These coordinates cannot be reached on this server.");
+                target.sendMessage(Component.text(prefix).append(Component.text("These coordinates cannot be reached on this server.", NamedTextColor.RED)));
                 return;
             }
             World linkedWorld = Bukkit.getWorld(linked.getWorldName());
             if (linkedWorld == null) {
-                target.sendMessage(prefix + "§cThis location is currently unavailable. Please try again later.");
-                Terraplusminus.instance.getComponentLogger().warn("Linked world '{}' is not loaded, cannot teleport {}.", linked.getWorldName(), target.getName());
+                target.sendMessage(Component.text(prefix).append(Component.text("This location is currently unavailable. Please try again later.", NamedTextColor.RED)));
+                Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().warn("Linked world '{}' is not loaded, cannot teleport {}.", linked.getWorldName(), target.getName());
                 return;
             }
             double newHeight = mcCoords.getY() - yOff + linked.getOffset() + 1;
@@ -321,7 +321,7 @@ public class TpllCommand {
      */
     private static void finalizeTeleport(@NonNull Player target, @NonNull World tpWorld, @NonNull Vector mcCoords, LatLng geoCoords, int yOffset) {
 
-        Terraplusminus.instance.getComponentLogger().debug("Current world max height: {}, min height: {}, requested height: {}", tpWorld.getMaxHeight(), tpWorld.getMinHeight(), mcCoords.getBlockY());
+        Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("Current world max height: {}, min height: {}, requested height: {}", tpWorld.getMaxHeight(), tpWorld.getMinHeight(), mcCoords.getBlockY());
 
         if (mcCoords.getBlockY() > tpWorld.getMaxHeight()) {
             handleLinkedWorlds(target, true, geoCoords, mcCoords, yOffset);
@@ -339,7 +339,7 @@ public class TpllCommand {
                 target.getLocation().getPitch());
 
         target.teleportAsync(location, PlayerTeleportEvent.TeleportCause.COMMAND);
-        target.sendMessage(prefix + "§7Teleported to " + geoCoords.getLat() + ", " + geoCoords.getLng() + ", " + (mcCoords.getBlockY() - yOffset) + ".");
+        target.sendMessage(Component.text(prefix).append(Component.text("Teleported to " + geoCoords.getLat() + ", " + geoCoords.getLng() + ", " + (mcCoords.getBlockY() - yOffset) + ".", NamedTextColor.GRAY)));
     }
 
     private static boolean getHeightFromMapsAndTeleportIfThere(@NonNull Player target, World tpWorld, LatLongHeight latLngHeight, int yOffset, double x, double z) {
@@ -348,13 +348,13 @@ public class TpllCommand {
             if (world.getWorldName().equalsIgnoreCase(tpWorld.getName())) {
                 World linkedWorld = Bukkit.getWorld(world.getWorldName());
                 if (linkedWorld == null) {
-                    target.sendMessage(prefix + RED + "This location is currently unavailable. Please try again later.");
+                    target.sendMessage(Component.text(prefix).append(Component.text("This location is currently unavailable. Please try again later.", NamedTextColor.RED)));
                     return false;
                 }
                 if (!linkedWorld.isChunkGenerated(ChunkPos.blockToCube((int) Math.round(x)), ChunkPos.blockToCube((int) Math.round(z))))
                     continue;
 
-                Terraplusminus.instance.getComponentLogger().debug("Chunk is already generated, fetching height from Heightmap...");
+                Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("Chunk is already generated, fetching height from Heightmap...");
 
                 int highestBlockY = tpWorld.getHighestBlockYAt((int) Math.floor(x), (int) Math.floor(z));
                 if (highestBlockY >= tpWorld.getMaxHeight() - 1 || highestBlockY <= tpWorld.getMinHeight())
@@ -362,7 +362,7 @@ public class TpllCommand {
 
                 finalizeTeleport(target,
                         linkedWorld,
-                        new Vector(x, highestBlockY + 1, z),
+                        new Vector(x, highestBlockY + 1d, z),
                         latLngHeight.latLng(),
                         yOffset);
                 return true;
@@ -379,9 +379,10 @@ public class TpllCommand {
     }
 
     private static void sendUsageMessage(@NonNull CommandSender sender) {
-        sender.sendMessage(prefix + "§7Invalid coordinates or command usage!\n" +
-                "Usage: /tpll <latitude> <longitude> [height]\n" +
-                "       /tpll -p <player/@selector> <latitude> <longitude> [height]");
+        sender.sendMessage(Component.text(prefix).append(Component.text("""
+                Invalid coordinates or command usage!
+                Usage: /tpll <latitude> <longitude> [height]
+                       /tpll -p <player/@selector> <latitude> <longitude> [height]""", NamedTextColor.GRAY)));
     }
 
     /**
@@ -409,14 +410,14 @@ public class TpllCommand {
         if (server != null) {
             out.writeUTF(server.getWorldName() + ", " + server.getOffset());
         } else {
-            player.sendMessage(prefix + "§cThis location is currently unavailable. Please try again later.");
-            Terraplusminus.instance.getComponentLogger().warn("No linked server found for {} from '{}', check the linked worlds configuration.", player.getName(), plugin.getRegisteredServerName());
+            player.sendMessage(Component.text(prefix).append(Component.text("This location is currently unavailable. Please try again later.", NamedTextColor.RED)));
+            Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().warn("No linked server found for {} from '{}', check the linked worlds configuration.", player.getName(), plugin.getRegisteredServerName());
             return;
         }
         out.writeUTF(geoCoords.getLat() + ", " + geoCoords.getLng());
         player.sendPluginMessage(plugin, Properties.NonConfigurable.CROSS_TELEPORTATION_CHANNEL, out.toByteArray());
 
-        player.sendMessage(prefix + "§7Teleporting to linked server...");
+        player.sendMessage(Component.text(prefix).append(Component.text("Teleporting to linked server...", NamedTextColor.GRAY)));
     }
     // </editor-fold>
 
@@ -435,7 +436,7 @@ public class TpllCommand {
      * @return The configured {@link LiteralCommandNode} for registration
      */
     public static LiteralCommandNode<CommandSourceStack> create() {
-        prefix = Terraplusminus.instance.getConfig().getString(Properties.CHAT_PREFIX);
+        prefix = Terraplusminus.getPlugin(Terraplusminus.class).getConfig().getString(Properties.CHAT_PREFIX);
 
         // Structure:
         // /tpll <coords>                       -> self teleport
@@ -468,11 +469,11 @@ public class TpllCommand {
      * @throws CommandSyntaxException If player selector resolution fails
      */
     private static int executeTarget(@NonNull CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        Terraplusminus.instance.getComponentLogger().debug("executeTarget called - force teleport branch");
+        Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("executeTarget called - force teleport branch");
         final PlayerSelectorArgumentResolver targetResolver = ctx.getArgument("players", PlayerSelectorArgumentResolver.class);
         final List<Player> targets = targetResolver.resolve(ctx.getSource());
         final String latLonHeight = ctx.getArgument(LAT_LON_HEIGHT, String.class);
-        Terraplusminus.instance.getComponentLogger().debug("Targets: {}, coords: '{}'", targets.size(), latLonHeight);
+        Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("Targets: {}, coords: '{}'", targets.size(), latLonHeight);
 
         CommandSender sender = ctx.getSource().getSender();
         for (final Player target : targets) {
@@ -486,9 +487,9 @@ public class TpllCommand {
      * Executes self-teleport using coordinates only.
      */
     private static int executeDirect(@NonNull CommandContext<CommandSourceStack> ctx) {
-        Terraplusminus.instance.getComponentLogger().debug("executeDirect called - self teleport branch");
+        Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("executeDirect called - self teleport branch");
         final String latLonHeight = ctx.getArgument(LAT_LON_HEIGHT, String.class);
-        Terraplusminus.instance.getComponentLogger().debug("coords: '{}'", latLonHeight);
+        Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("coords: '{}'", latLonHeight);
 
         if (ctx.getSource().getExecutor() instanceof Player player) {
             execute(ctx.getSource().getSender(), player, latLonHeight);
@@ -529,16 +530,16 @@ public class TpllCommand {
      */
     @Contract("_ -> new")
     private static @NonNull LatLongHeight parseArguments(String args) {
-        Terraplusminus.instance.getComponentLogger().debug("parseArguments input: '{}'", args);
+        Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("parseArguments input: '{}'", args);
 
         String[] argsArray = args.split(" ");
 
         // Try parsing coordinates with height at the end (need at least 3 parts: lat, lon, height)
         if (argsArray.length >= 3) {
             String possibleHeight = argsArray[argsArray.length - 1];
-            Terraplusminus.instance.getComponentLogger().debug("Possible height: '{}'", possibleHeight);
+            Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("Possible height: '{}'", possibleHeight);
             Double parsedHeight = tryParseDouble(possibleHeight);
-            Terraplusminus.instance.getComponentLogger().debug("Parsed height: {}", parsedHeight);
+            Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("Parsed height: {}", parsedHeight);
             if (parsedHeight != null) {
                 LatLng latLng = CoordinateParseUtils.parseVerbatimCoordinates(String.join(" ", inverseSelectArray(argsArray, argsArray.length - 1)));
                 if (latLng != null) {
@@ -563,7 +564,7 @@ public class TpllCommand {
     private static @Nullable Double tryParseDouble(String value) {
         try {
             return Double.parseDouble(value);
-        } catch (NumberFormatException e) {
+        } catch (NumberFormatException _) {
             return null;
         }
     }

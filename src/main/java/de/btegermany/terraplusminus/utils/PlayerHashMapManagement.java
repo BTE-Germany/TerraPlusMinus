@@ -5,8 +5,8 @@ import com.google.common.cache.CacheBuilder;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.time.Duration;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 public class PlayerHashMapManagement {
 
@@ -17,7 +17,7 @@ public class PlayerHashMapManagement {
     private static final long PENDING_TELEPORT_TIMEOUT_SECONDS = 30;
 
     private final Cache<UUID, String> players = CacheBuilder.newBuilder()
-            .expireAfterWrite(PENDING_TELEPORT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .expireAfterWrite(Duration.ofSeconds(PENDING_TELEPORT_TIMEOUT_SECONDS))
             .build();
 
     public void addPlayer(@NonNull UUID playerId, String coordinates) {

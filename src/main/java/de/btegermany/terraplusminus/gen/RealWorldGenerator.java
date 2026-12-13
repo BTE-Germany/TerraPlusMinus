@@ -27,13 +27,13 @@ import org.bukkit.generator.WorldInfo;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
 
 import static java.lang.Math.min;
 import static java.util.Collections.singletonList;
@@ -99,7 +99,7 @@ public class RealWorldGenerator extends ChunkGenerator {
 
         this.customBiomeProvider = new CustomBiomeProvider(projection);
         this.cache = CacheBuilder.newBuilder()
-                .expireAfterAccess(5L, TimeUnit.MINUTES)
+                .expireAfterAccess(Duration.ofMinutes(5))
                 .softValues()
                 .build(new ChunkDataLoader(this.settings));
 

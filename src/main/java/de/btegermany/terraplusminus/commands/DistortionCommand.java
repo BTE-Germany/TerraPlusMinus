@@ -101,14 +101,14 @@ public class DistortionCommand implements BasicCommand {
                             .build()
             );
 
-        } catch (OutOfProjectionBoundsException e) {
+        } catch (OutOfProjectionBoundsException _) {
             player.sendMessage(
                     Component.text(
                             "You are outside the projection bounds.",
                             NamedTextColor.RED
                     )
             );
-        } catch (Exception e) {
+        } catch (Exception _) {
             player.sendMessage(
                     Component.text(
                             "Error while computing distortion.",

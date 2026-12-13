@@ -22,8 +22,8 @@ public final class MapLinkConfiguration {
             Object name = entry.get("name");
             Object url = entry.get("url");
             Object enabled = entry.get("enabled");
-            links.put(key, new MapLinkEntryConfig(key, name instanceof String ? (String) name : null,
-                    url instanceof String ? (String) url : null, enabled instanceof Boolean ? (Boolean) enabled : null));
+            links.put(key, new MapLinkEntryConfig(key, name instanceof String nameString ? nameString : null,
+                    url instanceof String urlStr ? urlStr : null, enabled instanceof Boolean enabledBool ? enabledBool : null));
         }
         return new MapLinksConfig(links);
     }

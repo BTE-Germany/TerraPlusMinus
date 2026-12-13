@@ -23,7 +23,6 @@ import net.buildtheearth.terraminusminus.util.http.Http;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.serialization.ConfigurationSerializable;
 import org.bukkit.configuration.serialization.ConfigurationSerialization;
 import org.bukkit.event.EventHandler;
@@ -45,20 +44,6 @@ import static java.lang.String.format;
 import static net.daporkchop.lib.common.util.PValidation.checkState;
 
 public final class Terraplusminus extends JavaPlugin implements Listener {
-
-    /**
-     * @deprecated Static Fields should not be used, because else config reloads won't work properly.
-     * We'll rework the whole config system in a future update to make it more robust. Maybe switching to configurate.
-     */
-    @Deprecated(since = "1.6.0", forRemoval = true)
-    public static FileConfiguration config;
-
-    /**
-     * @deprecated We'll switch to basic dependency injection from now on. Static Fields should not be used.
-     */
-    @Deprecated(since = "1.6.0", forRemoval = true)
-    public static Terraplusminus instance;
-
     @Getter
     @Setter
     private String registeredServerName = null;
@@ -66,12 +51,10 @@ public final class Terraplusminus extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         new Metrics(this, 28392); // https://bstats.org/plugin/bukkit/Terraplusminus/28392
-        instance = this;
 
         // Config ------------------]
         ConfigurationSerialization.registerClass(ConfigurationSerializable.class);
         this.saveDefaultConfig();
-        config = getConfig();
         this.updateConfig();
         ConfigurationHelper.load();
         if (getConfig().getBoolean(Properties.HEIGHT_DATAPACK)) {
@@ -252,7 +235,7 @@ public final class Terraplusminus extends JavaPlugin implements Listener {
             return (Path) Bukkit.getServer().getClass()
                     .getMethod("getLevelDirectory")
                     .invoke(Bukkit.getServer());
-        } catch (NoSuchMethodException ignored) {
+        } catch (NoSuchMethodException _) {
             return world.getWorldFolder().toPath();
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Failed to get world path", exception);
@@ -260,10 +243,9 @@ public final class Terraplusminus extends JavaPlugin implements Listener {
     }
 
     /**
-     * @deprecated We'll rework the whole config system in a future update to make it more robust. Maybe switching to configurate.
+     * We'll rework the whole config system in a future update to make it more robust. Likely switching to DazzleConf - part of v2.
      * The current system has some flaws like only can update one config version at a time and is generally hard to maintain.
      */
-    @Deprecated(since = "1.6.0", forRemoval = true)
     private void updateConfig() {
         PluginConfigManipulator manipulator = new PluginConfigManipulator(this);
 

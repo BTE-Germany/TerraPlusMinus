@@ -4,11 +4,7 @@ import de.btegermany.terraplusminus.Terraplusminus;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public final class ConfigurationHelper {
@@ -34,7 +30,7 @@ public final class ConfigurationHelper {
         Object name = originalMap.get("name");
         Object offset = originalMap.get("offset");
         if (name == null || !(offset instanceof Number number)) {
-            Terraplusminus.instance.getComponentLogger().warn("Skipping invalid linked world entry {} (requires 'name' and numeric 'offset')", originalMap);
+            Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().warn("Skipping invalid linked world entry {} (requires 'name' and numeric 'offset')", originalMap);
             return null;
         }
         return new LinkedWorld(name.toString(), number.intValue());
@@ -44,7 +40,7 @@ public final class ConfigurationHelper {
      * Parses the linked worlds list from the config.
      */
     public static void load() {
-        worlds = List.copyOf(convertList(Terraplusminus.instance.getConfig().getMapList("linked_worlds.worlds")));
+        worlds = List.copyOf(convertList(Terraplusminus.getPlugin(Terraplusminus.class).getConfig().getMapList("linked_worlds.worlds")));
     }
 
     private static List<LinkedWorld> getWorldsList() {
@@ -55,9 +51,9 @@ public final class ConfigurationHelper {
         List<LinkedWorld> worlds = getWorldsList();
         int currentIndex = -1;
 
-        Terraplusminus.instance.getComponentLogger().debug("Searching for world: '{}' in linked worlds list", currentWorldName);
+        Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("Searching for world: '{}' in linked worlds list", currentWorldName);
         for (LinkedWorld w : worlds) {
-            Terraplusminus.instance.getComponentLogger().debug("Available world in config: '{}'", w.getWorldName());
+            Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("Available world in config: '{}'", w.getWorldName());
         }
 
         for (int i = 0; i < worlds.size(); i++) {
@@ -72,7 +68,7 @@ public final class ConfigurationHelper {
             return worlds.get(currentIndex + 1);
         } else {
             // Entweder wurde die Welt nicht gefunden oder sie ist die letzte Welt in der Liste
-            Terraplusminus.instance.getComponentLogger().warn("World after '{}' not found in linked worlds configuration", currentWorldName);
+            Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().warn("World after '{}' not found in linked worlds configuration", currentWorldName);
             return null;
         }
     }
@@ -81,9 +77,9 @@ public final class ConfigurationHelper {
         List<LinkedWorld> worlds = getWorldsList();
         int currentIndex = -1;
 
-        Terraplusminus.instance.getComponentLogger().debug("Searching for world: '{}' in linked worlds list", currentWorldName);
+        Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("Searching for world: '{}' in linked worlds list", currentWorldName);
         for (LinkedWorld w : worlds) {
-            Terraplusminus.instance.getComponentLogger().debug("Available world in config: '{}'", w.getWorldName());
+            Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().debug("Available world in config: '{}'", w.getWorldName());
         }
 
         for (int i = 0; i < worlds.size(); i++) {
@@ -98,7 +94,7 @@ public final class ConfigurationHelper {
             return worlds.get(currentIndex - 1);
         } else {
             // Entweder wurde die Welt nicht gefunden oder sie ist die erste Welt in der Liste
-            Terraplusminus.instance.getComponentLogger().warn("World after '{}' not found in linked worlds configuration", currentWorldName);
+            Terraplusminus.getPlugin(Terraplusminus.class).getComponentLogger().warn("World after '{}' not found in linked worlds configuration", currentWorldName);
             return null;
         }
     }
