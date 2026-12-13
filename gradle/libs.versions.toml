@@ -6,9 +6,9 @@ bstats = "3.2.1"
 # @pin https://github.com/PorkStudios/PorkLib - needs to be the same as in TerraMinusMinus
 daporkchop-lib = "0.5.7"
 # https://central.sonatype.com/artifact/com.fasterxml.jackson.core/jackson-databind
-jackson-databind = "2.23.0"
+jackson-databind = "2.23.1"
 # @pin https://artifactory.papermc.io/ui/native/universe/io/papermc/paper/paper-api/ We want to use the latest api build of the latest stable release
-paper-api = "26.3.build.+"
+paper-api = "26.4.build.+"
 # https://github.com/OakLoaf/PluginUpdater/releases https://repo.lushplugins.org/#/releases/org/lushplugins/pluginupdater/updater.paper-api
 pluginupdater = "5.1.1"
 # https://maven.smyler.net/#/releases/net/buildtheearth/terraminusminus/terraminusminus-bukkit
