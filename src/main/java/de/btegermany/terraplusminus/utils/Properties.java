@@ -45,6 +45,8 @@ public class Properties {
      */
     @Deprecated
     public static final String PATH_MATERIAL = "path_material";
+    public static final String USE_LEGACY_BIOME_DATASET = "biomes.legacy_dataset";
+    public static final String REDUCED_CONSOLE_MSG = "reduced_console_messages";
 
     public class NonConfigurable {
         public static final String METHOD_MV = "MULTIVERSE";
